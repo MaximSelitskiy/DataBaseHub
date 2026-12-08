@@ -1,0 +1,3 @@
+psql -h localhost -U db_user -d gamedb -f 01_schema.sql
+psql -h localhost -U db_user -d gamedb -f 02_seed.sql
+psql -h localhost -U db_user -d gamedb -f 03_queries.sql
