@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}{{ game.game_title }} — GameStore{% endblock %}
+{% block content %}
+<div class="card p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+        <div>
+            <h2 class="text-info">{{ game.game_title }}</h2>
+            <p class="text-secondary mb-2">Студия: <strong>{{ game.studio_name }}</strong> | Дата выхода: {{ game.game_release_date }} | Рейтинг: <span class="text-warning">★ {{ game.avg_rating }}</span></p>
+            <div>
+                {% for g in genres %}
+                    <span class="badge bg-secondary me-1">{{ g.gnr_name }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="text-end">
+            <div class="fs-3 fw-bold text-success mb-2">${{ game.game_price }}</div>
+            {% if not current_user.id %}
+                <a href="{{ url_for('login') }}" class="btn btn-outline-info">Войдите, чтобы купить</a>
+            {% elif owns_game %}
+                <span class="badge bg-success fs-6 p-2">✓ В вашей библиотеке</span>
+            {% else %}
+                <form method="post" action="{{ url_for('buy_game', game_id=game.game_id) }}" class="d-flex gap-2">
+                    <select name="payment_method" class="form-select form-select-sm">
+                        <option value="CARD">Банковская карта</option>
+                        <option value="PAYPAL">PayPal</option>
+                        <option value="WALLET">Электронный кошелек</option>
+                    </select>
+                    <button type="submit" class="btn btn-success btn-sm">Купить</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card p-3 h-100">
+            <h5>Дополнения (DLC)</h5>
+            {% if dlcs %}
+                <ul class="list-group list-group-flush">
+                {% for d in dlcs %}
+                    <li class="list-group-item bg-transparent text-light d-flex justify-content-between">
+                        <span>{{ d.dlc_title }} <small class="text-secondary">({{ d.dlc_release_date }})</small></span>
+                        <span class="text-success fw-bold">${{ d.dlc_price }}</span>
+                    </li>
+                {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-secondary small">DLC пока нет.</p>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card p-3 h-100">
+            <h5>Достижения</h5>
+            {% if achievements %}
+                <ul class="list-group list-group-flush">
+                {% for a in achievements %}
+                    <li class="list-group-item bg-transparent text-light d-flex justify-content-between">
+                        <div>
+                            <strong>{{ a.ach_name }}</strong>
+                            <div class="small text-secondary">{{ a.ach_description }}</div>
+                        </div>
+                        <span class="badge bg-info align-self-center">{{ a.ach_points }} pts</span>
+                    </li>
+                {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-secondary small">Достижений пока нет.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="card p-4">
+    <h5 class="mb-3">Отзывы игроков</h5>
+    {% if current_user.id %}
+    <form method="post" action="{{ url_for('add_review', game_id=game.game_id) }}" class="mb-4 border-bottom border-secondary pb-3">
+        <div class="row g-2">
+            <div class="col-md-2">
+                <select name="rating" class="form-select">
+                    {% for r in range(10, 0, -1) %}
+                        <option value="{{ r }}">Оценка: {{ r }}/10</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-8">
+                <input type="text" name="text" class="form-control" placeholder="Напишите ваш отзыв..." required>
+            </div>
+            <div class="col-md-2 d-grid">
+                <button class="btn btn-info" type="submit">Оставить отзыв</button>
+            </div>
+        </div>
+        <small class="text-secondary">Триггер БД разрешает отзыв только владельцам игры (1 отзыв на игру).</small>
+    </form>
+    {% endif %}
+
+    {% for rev in reviews %}
+        <div class="border-bottom border-secondary py-2 d-flex justify-content-between align-items-start">
+            <div>
+                <strong>{{ rev.display_name }}</strong> <span class="badge bg-warning text-dark ms-1">{{ rev.rev_rating }}/10</span>
+                <small class="text-secondary ms-2">{{ rev.rev_created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                <p class="mb-0 mt-1">{{ rev.rev_text }}</p>
+            </div>
+            {% if current_user.role == 'ADMIN' %}
+                <form method="post" action="{{ url_for('delete_review', rev_id=rev.rev_id) }}">
+                    <button class="btn btn-outline-danger btn-sm">Удалить</button>
+                </form>
+            {% endif %}
+        </div>
+    {% else %}
+        <p class="text-secondary">Отзывов пока нет.</p>
+    {% endfor %}
+</div>
+{% endblock %}

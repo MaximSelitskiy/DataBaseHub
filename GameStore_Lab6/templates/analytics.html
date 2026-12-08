@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Аналитика — GameStore{% endblock %}
+{% block content %}
+<h2 class="mb-4">Игровая и финансовая аналитика (SQL из ЛР 4)</h2>
+
+<div class="card p-3 mb-4">
+    <h5>1. Выручка по студиям (GROUP BY + агрегирующие функции)</h5>
+    <table class="table table-dark table-sm mb-0">
+        <thead><tr><th>Студия</th><th>Продаж</th><th>Выручка</th><th>Средний чек</th><th>Макс. чек</th></tr></thead>
+        <tbody>
+        {% for row in studio_revenue %}
+            <tr><td>{{ row.std_name }}</td><td>{{ row.total_sales_count }}</td><td class="text-success">${{ row.total_revenue }}</td><td>${{ row.avg_purchase_amount }}</td><td>${{ row.max_purchase_amount }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h5>2. Активность игроков (PlaySession)</h5>
+            <table class="table table-dark table-sm mb-0">
+                <thead><tr><th>Игрок</th><th>Всего часов</th><th>Сессий</th></tr></thead>
+                <tbody>
+                {% for s in session_stats %}
+                    <tr><td>{{ s.usr_login }}</td><td>{{ s.total_hours }} ч</td><td>{{ s.sessions_count }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h5>3. Объединенный каталог Игр и DLC (UNION ALL)</h5>
+            <table class="table table-dark table-sm mb-0">
+                <thead><tr><th>Тип</th><th>Название</th><th>Цена</th></tr></thead>
+                <tbody>
+                {% for item in unified_catalog %}
+                    <tr><td><span class="badge bg-secondary">{{ item.item_type }}</span></td><td>{{ item.item_title }}</td><td>${{ item.price }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card p-3">
+    <h5>4. Накопительный итог трат пользователей (Оконная функция SUM OVER)</h5>
+    <table class="table table-dark table-sm mb-0">
+        <thead><tr><th>Чек #</th><th>Игрок</th><th>Игра</th><th>Сумма</th><th>Накопительно</th><th>Дата</th></tr></thead>
+        <tbody>
+        {% for r in running_totals %}
+            <tr><td>#{{ r.pur_id }}</td><td>{{ r.usr_login }}</td><td>{{ r.game_title }}</td><td>${{ r.pur_amount }}</td><td class="text-info fw-bold">${{ r.running_total_spent }}</td><td>{{ r.pur_created_at.strftime('%Y-%m-%d %H:%M') }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

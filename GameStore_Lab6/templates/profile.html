@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Профиль — GameStore{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card p-4">
+            <h3 class="mb-3">Профиль пользователя</h3>
+            <p class="text-secondary small">Логин: <strong>{{ profile.usr_login }}</strong> | Email: {{ profile.usr_email }} | Роль: {{ profile.role_name }}</p>
+            <form method="post">
+                <div class="mb-3">
+                    <label class="form-label">Отображаемое имя</label>
+                    <input type="text" name="display_name" class="form-control" value="{{ profile.prf_display_name or '' }}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">URL аватара</label>
+                    <input type="text" name="avatar_url" class="form-control" value="{{ profile.prf_avatar_url or '' }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Дата рождения</label>
+                    <input type="date" name="birth_date" class="form-control" value="{{ profile.prf_birth_date or '' }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Страна</label>
+                    <select name="cnt_id" class="form-select">
+                        <option value="">Не выбрано</option>
+                        {% for c in countries %}
+                            <option value="{{ c.cnt_id }}" {% if profile.prf_cnt_id == c.cnt_id %}selected{% endif %}>{{ c.cnt_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button class="btn btn-info" type="submit">Сохранить изменения</button>
+            </form>
+            {% if profile.prf_updated_at %}
+                <div class="small text-secondary mt-3">Последнее обновление (триггер БД): {{ profile.prf_updated_at.strftime('%Y-%m-%d %H:%M:%S') }}</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Панель разработчика — GameStore{% endblock %}
+{% block content %}
+<h2 class="mb-4">Панель студии-разработчика</h2>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h5>Опубликовать новую игру</h5>
+            <form method="post" action="{{ url_for('add_game') }}">
+                <div class="mb-2">
+                    <label class="form-label">Студия</label>
+                    <select name="std_id" class="form-select">
+                        {% for s in studios %}<option value="{{ s.std_id }}">{{ s.std_name }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">Название игры</label>
+                    <input type="text" name="title" class="form-control" required>
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col"><label class="form-label">Цена ($)</label><input type="number" step="0.01" name="price" class="form-control" required></div>
+                    <div class="col"><label class="form-label">Дата выхода</label><input type="date" name="release_date" class="form-control" required></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Жанры</label>
+                    <div>
+                        {% for g in genres %}
+                            <label class="me-2"><input type="checkbox" name="genre_ids" value="{{ g.gnr_id }}"> {{ g.gnr_name }}</label>
+                        {% endfor %}
+                    </div>
+                </div>
+                <button class="btn btn-info" type="submit">Опубликовать игру</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card p-3 mb-4">
+            <h5>Добавить DLC</h5>
+            <form method="post" action="{{ url_for('add_dlc') }}">
+                <div class="mb-2">
+                    <select name="game_id" class="form-select">
+                        {% for g in games %}<option value="{{ g.game_id }}">{{ g.game_title }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="mb-2"><input type="text" name="title" class="form-control" placeholder="Название DLC" required></div>
+                <div class="row g-2 mb-2">
+                    <div class="col"><input type="number" step="0.01" name="price" class="form-control" placeholder="Цена ($)" required></div>
+                    <div class="col"><input type="date" name="release_date" class="form-control" required></div>
+                </div>
+                <button class="btn btn-outline-info" type="submit">Добавить DLC</button>
+            </form>
+        </div>
+
+        <div class="card p-3">
+            <h5>Массовая скидка студии (sp_apply_studio_discount)</h5>
+            <form method="post" action="{{ url_for('apply_discount') }}" class="row g-2">
+                <div class="col-6">
+                    <select name="std_id" class="form-select">
+                        {% for s in studios %}<option value="{{ s.std_id }}">{{ s.std_name }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="col-3"><input type="number" name="percent" class="form-control" value="15" min="1" max="99" required></div>
+                <div class="col-3 d-grid"><button class="btn btn-warning" type="submit">Скидка %</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

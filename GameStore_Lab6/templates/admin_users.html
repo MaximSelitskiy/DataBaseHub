@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Управление пользователями — GameStore{% endblock %}
+{% block content %}
+<h2 class="mb-3">Управление пользователями (CRUD)</h2>
+
+<div class="card p-3 mb-4">
+    <h6>Создать пользователя</h6>
+    <form method="post" action="{{ url_for('admin_create_user') }}" class="row g-2">
+        <div class="col-md-2"><input type="text" name="login" class="form-control form-control-sm" placeholder="Логин" required></div>
+        <div class="col-md-3"><input type="email" name="email" class="form-control form-control-sm" placeholder="Email" required></div>
+        <div class="col-md-2"><input type="text" name="display_name" class="form-control form-control-sm" placeholder="Имя"></div>
+        <div class="col-md-2"><input type="password" name="password" class="form-control form-control-sm" placeholder="Пароль" required></div>
+        <div class="col-md-2">
+            <select name="role_id" class="form-select form-select-sm">
+                {% for r in roles %}<option value="{{ r.role_id }}">{{ r.role_name }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-1 d-grid"><button class="btn btn-success btn-sm" type="submit">+</button></div>
+    </form>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4"><input type="text" name="q" class="form-control form-control-sm" placeholder="Поиск по логину/email" value="{{ q }}"></div>
+    <div class="col-md-3">
+        <select name="role_id" class="form-select form-select-sm">
+            <option value="">Все роли</option>
+            {% for r in roles %}<option value="{{ r.role_id }}" {% if role_filter == r.role_id|string %}selected{% endif %}>{{ r.role_name }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2"><button class="btn btn-outline-info btn-sm" type="submit">Фильтр</button></div>
+</form>
+
+<div class="card p-3">
+    <table class="table table-dark table-striped table-sm align-middle mb-0">
+        <thead><tr><th>ID</th><th>Логин</th><th>Email</th><th>Имя</th><th>Роль / Статус</th><th>Удалить</th></tr></thead>
+        <tbody>
+        {% for u in users %}
+            <tr>
+                <td>{{ u.usr_id }}</td>
+                <td>{{ u.usr_login }}</td>
+                <td>{{ u.usr_email }}</td>
+                <td>{{ u.prf_display_name or '-' }}</td>
+                <td>
+                    <form method="post" action="{{ url_for('admin_update_user', usr_id=u.usr_id) }}" class="d-flex gap-1">
+                        <select name="role_id" class="form-select form-select-sm">
+                            {% for r in roles %}<option value="{{ r.role_id }}" {% if u.role_id == r.role_id %}selected{% endif %}>{{ r.role_name }}</option>{% endfor %}
+                        </select>
+                        <select name="is_active" class="form-select form-select-sm">
+                            <option value="true" {% if u.usr_is_active %}selected{% endif %}>Активен</option>
+                            <option value="false" {% if not u.usr_is_active %}selected{% endif %}>Заблокирован</option>
+                        </select>
+                        <button class="btn btn-outline-info btn-sm" type="submit">ОК</button>
+                    </form>
+                </td>
+                <td>
+                    <form method="post" action="{{ url_for('admin_delete_user', usr_id=u.usr_id) }}">
+                        <button class="btn btn-outline-danger btn-sm" onclick="return confirm('Удалить пользователя?')">✕</button>
+                    </form>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

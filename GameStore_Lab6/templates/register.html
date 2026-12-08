@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Регистрация — GameStore{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card p-4">
+            <h3 class="mb-3">Регистрация нового игрока</h3>
+            <form method="post">
+                <div class="mb-3">
+                    <label class="form-label">Логин</label>
+                    <input type="text" name="login" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="email" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Отображаемое имя</label>
+                    <input type="text" name="display_name" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Страна</label>
+                    <select name="cnt_id" class="form-select">
+                        <option value="">Не выбрано</option>
+                        {% for c in countries %}
+                            <option value="{{ c.cnt_id }}">{{ c.cnt_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Пароль</label>
+                    <input type="password" name="password" class="form-control" required>
+                </div>
+                <button class="btn btn-info w-100" type="submit">Зарегистрироваться (sp_register_user)</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Журнал аудита — GameStore{% endblock %}
+{% block content %}
+<h2 class="mb-3">Журнал действий пользователей (ActionLog — только чтение)</h2>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-3"><input type="text" name="usr_login" class="form-control form-control-sm" placeholder="Логин пользователя" value="{{ usr_filter }}"></div>
+    <div class="col-md-3"><input type="date" name="date_from" class="form-control form-control-sm" value="{{ date_from }}"></div>
+    <div class="col-md-2"><button class="btn btn-outline-info btn-sm" type="submit">Фильтр</button></div>
+</form>
+
+<div class="card p-3">
+    <table class="table table-dark table-striped table-sm mb-0">
+        <thead><tr><th>ID</th><th>Время</th><th>Пользователь</th><th>Действие</th><th>IP</th><th>Описание</th></tr></thead>
+        <tbody>
+        {% for l in logs %}
+            <tr>
+                <td>{{ l.log_id }}</td>
+                <td>{{ l.log_timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                <td>{{ l.usr_login }}</td>
+                <td><span class="badge bg-info text-dark">{{ l.log_action }}</span></td>
+                <td>{{ l.log_ip_address }}</td>
+                <td>{{ l.log_description }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

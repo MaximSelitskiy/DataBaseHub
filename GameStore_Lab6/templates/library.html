@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Моя библиотека — GameStore{% endblock %}
+{% block content %}
+<h2 class="mb-3">Библиотека и покупки</h2>
+
+<div class="card p-3 mb-4">
+    <h5>Мои транзакции и игры</h5>
+    <table class="table table-dark table-striped align-middle mb-0">
+        <thead>
+            <tr><th>Чек #</th><th>Игра</th><th>Студия</th><th>Сумма</th><th>Метод</th><th>Статус</th><th>Действия</th></tr>
+        </thead>
+        <tbody>
+        {% for p in purchases %}
+            <tr>
+                <td>#{{ p.pur_id }}</td>
+                <td><a href="{{ url_for('game_detail', game_id=p.game_id) }}" class="text-info">{{ p.game_title }}</a></td>
+                <td>{{ p.studio_name }}</td>
+                <td>${{ p.pur_amount }}</td>
+                <td>{{ p.pur_payment_method }}</td>
+                <td><span class="badge {% if p.pur_status == 'COMPLETED' %}bg-success{% else %}bg-secondary{% endif %}">{{ p.pur_status }}</span></td>
+                <td>
+                    {% if p.pur_status == 'COMPLETED' %}
+                        <form method="post" action="{{ url_for('start_play_session', game_id=p.game_id) }}" class="d-inline">
+                            <input type="hidden" name="duration_sec" value="1800">
+                            <input type="hidden" name="device" value="PC">
+                            <button class="btn btn-outline-info btn-sm">▶ Играть (30м)</button>
+                        </form>
+                        <form method="post" action="{{ url_for('refund_purchase', pur_id=p.pur_id) }}" class="d-inline">
+                            <button class="btn btn-outline-warning btn-sm" onclick="return confirm('Оформить возврат средств?')">Возврат</button>
+                        </form>
+                    {% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="7" class="text-secondary">Покупок пока нет.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h5>Полученные достижения</h5>
+            <ul class="list-group list-group-flush">
+            {% for a in achievements %}
+                <li class="list-group-item bg-transparent text-light">
+                    <strong>{{ a.ach_name }}</strong> <span class="badge bg-info">{{ a.ach_points }} pts</span>
+                    <div class="small text-secondary">{{ a.game_title }} — {{ a.ach_description }}</div>
+                </li>
+            {% else %}
+                <li class="list-group-item bg-transparent text-secondary">Пока нет достижений. Запустите игру!</li>
+            {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h5>История игровых сессий</h5>
+            <ul class="list-group list-group-flush">
+            {% for s in sessions %}
+                <li class="list-group-item bg-transparent text-light d-flex justify-content-between">
+                    <span>{{ s.game_title }} ({{ s.ps_device }})</span>
+                    <span class="text-secondary">{{ (s.ps_duration_sec / 60)|round(1) }} мин</span>
+                </li>
+            {% else %}
+                <li class="list-group-item bg-transparent text-secondary">Сессий пока нет.</li>
+            {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

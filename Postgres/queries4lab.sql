@@ -153,3 +153,6 @@ SELECT
 FROM Purchase p
 JOIN "User" u ON p.pur_usr_id = u.usr_id
 WHERE p.pur_amount > 20.00;
+
+CALL sp_apply_studio_discount(1, 20.00);
+SELECT game_title, game_price FROM Game WHERE game_std_id = 1;
